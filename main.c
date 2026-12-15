@@ -2,14 +2,17 @@
 #include <stdlib.h>
 #include <math.h>
 
+// Malzeme sayisi ve suyun ozgul isi degeri.
 #define N 8
 #define C_SU 4186.0
 
+// Giris tamponunda kalan karakterleri temizler.
 void temizle(void) {
     int ch;
     while ((ch = getchar()) != '\n' && ch != EOF) { }
 }
 
+// Kullanicidan gecerli bir sayi alir. Pozitif istenirse mutlak degerini alir.
 double oku(const char *mesaj, int pozitif) {
     double x;
     while (1) {
@@ -24,6 +27,7 @@ double oku(const char *mesaj, int pozitif) {
     }
 }
 
+// Bolme islemlerinde sifir girilmesini engeller.
 double sifirsiz(const char *mesaj) {
     double x;
     do {
@@ -33,6 +37,7 @@ double sifirsiz(const char *mesaj) {
     return x;
 }
 
+// Sonuclar arasindaki en buyuk ve en kucuk degerin indisini bulur.
 void enBuyukEnKucuk(const double *sonuclar, int n, int *maxIndis, int *minIndis) {
     *maxIndis = *minIndis = 0;
     for (int i = 1; i < n; i++) {
@@ -41,6 +46,7 @@ void enBuyukEnKucuk(const double *sonuclar, int n, int *maxIndis, int *minIndis)
     }
 }
 
+// En yuksek ve en dusuk sonucu malzeme adiyla ekrana yazdirir.
 void karsilastir(const char **ad, const double *s, const char *birim) {
     int enBuyuk, enKucuk;
     enBuyukEnKucuk(s, N, &enBuyuk, &enKucuk);
@@ -49,9 +55,12 @@ void karsilastir(const char **ad, const double *s, const char *birim) {
     printf("En dusuk : %s (%.2f %s)\n", *(ad + enKucuk), *(s + enKucuk), birim);
 }
 
+// Isi miktarini hesaplar: Q = m * c * Delta T.
 int isiMiktari(const char **ad, const double *c, const double *m, const double *dt) {
+    // Her malzemenin sonucunu saklamak icin dinamik bellek ayirir.
     double *sonuc = malloc(N * sizeof(double));
     if (sonuc == NULL) { puts("Bellek ayrilamadi."); return 0; }
+    // Sekiz malzeme icin ayni formulu uygular.
     for (int i = 0; i < N; i++)
         *(sonuc + i) = *m * *(c + i) * *dt;
     for (int i = 0; i < N; i++) {
@@ -60,10 +69,12 @@ int isiMiktari(const char **ad, const double *c, const double *m, const double *
     }
     if (*dt < 0) puts("Cisim isi verdi."); else if (*dt > 0) puts("Cisim isi aldi."); else puts("Isi degisimi yok.");
     karsilastir(ad, sonuc, "J");
+    // Islem bitince ayrilan bellegi serbest birakir.
     free(sonuc);
     return 1;
 }
 
+// Sicaklik degisimini hesaplar: Delta T = Q / (m * c).
 int sicaklik(const char **ad, const double *c, const double *q, const double *m) {
     double *sonuc = malloc(N * sizeof(double));
     if (sonuc == NULL) { puts("Bellek ayrilamadi."); return 0; }
@@ -79,6 +90,7 @@ int sicaklik(const char **ad, const double *c, const double *q, const double *m)
     return 1;
 }
 
+// Ozkutle ve hacimden kutleyi hesaplar: m = rho * V.
 int kutle(const char **ad, const double *rho, const double *v) {
     double *sonuc = malloc(N * sizeof(double));
     if (sonuc == NULL) { puts("Bellek ayrilamadi."); return 0; }
@@ -94,6 +106,7 @@ int kutle(const char **ad, const double *rho, const double *v) {
     return 1;
 }
 
+// Isi sigasini hesaplar: C = rho * V * c.
 int isiSigasi(const char **ad, const double *rho, const double *c, const double *v) {
     double *sonuc = malloc(N * sizeof(double));
     if (sonuc == NULL) { puts("Bellek ayrilamadi."); return 0; }
@@ -109,6 +122,7 @@ int isiSigasi(const char **ad, const double *rho, const double *c, const double 
     return 1;
 }
 
+// Boyca uzamayi hesaplar ve sonucu milimetreye cevirir.
 int boyca(const char **ad, const double *alpha, const double *l, const double *dt) {
     double *sonuc = malloc(N * sizeof(double));
     if (sonuc == NULL) { puts("Bellek ayrilamadi."); return 0; }
@@ -125,6 +139,7 @@ int boyca(const char **ad, const double *alpha, const double *l, const double *d
     return 1;
 }
 
+// Hacimce genlesmeyi hesaplar (beta = 3 * alpha). Sonuc cm^3 cinsindendir.
 int hacimce(const char **ad, const double *alpha, const double *v, const double *dt) {
     double *sonuc = malloc(N * sizeof(double));
     if (sonuc == NULL) { puts("Bellek ayrilamadi."); return 0; }
@@ -140,6 +155,7 @@ int hacimce(const char **ad, const double *alpha, const double *v, const double 
     return 1;
 }
 
+// Isi iletim gucunu hesaplar: P = k * A * (T1 - T2) / d.
 int iletim(const char **ad, const double *k, const double *a, const double *d, const double *t1, const double *t2) {
     double *sonuc = malloc(N * sizeof(double));
     if (sonuc == NULL) { puts("Bellek ayrilamadi."); return 0; }
@@ -155,6 +171,7 @@ int iletim(const char **ad, const double *k, const double *a, const double *d, c
     return 1;
 }
 
+// Isiticinin gerekli sureyi hesaplamasi: t = m * c * Delta T / guc.
 int isitici(const char **ad, const double *c, const double *m, const double *dt, const double *guc) {
     double *sonuc = malloc(N * sizeof(double));
     if (sonuc == NULL) { puts("Bellek ayrilamadi."); return 0; }
@@ -162,6 +179,7 @@ int isitici(const char **ad, const double *c, const double *m, const double *dt,
         *(sonuc + i) = *m * *(c + i) * *dt / *guc;
     for (int i = 0; i < N; i++) {
         printf("%-12s : t = %.2f s", *(ad + i), *(sonuc + i));
+        // Toplam saniyeyi dakika ve kalan saniye olarak da gosterir.
         printf(" | %.0f dakika : %05.2f saniye", floor(*(sonuc + i) / 60), fmod(*(sonuc + i), 60));
         puts("");
     }
@@ -171,6 +189,7 @@ int isitici(const char **ad, const double *c, const double *m, const double *dt,
     return 1;
 }
 
+// Isi kaybi olmadigi varsayimiyla su ve malzemenin denge sicakligini hesaplar.
 int denge(const char **ad, const double *c, const double *m1, const double *t1, const double *m2, const double *t2) {
     double *sonuc = malloc(N * sizeof(double));
     if (sonuc == NULL) { puts("Bellek ayrilamadi."); return 0; }
@@ -187,19 +206,25 @@ int denge(const char **ad, const double *c, const double *m1, const double *t1, 
 }
 
 int main(void) {
+    // Malzemeler ve fiziksel ozellikleri ayni sirayla dizilerde tutulur.
     const char *malzemeler[N] = {"Aluminyum", "Bakir", "Demir", "Gumus", "Altin", "Kursun", "Titanyum", "Cam"};
+    // c: ozgul isi (J/kg K), rho: ozkutle (kg/m^3).
     double c[N] = {900, 385, 450, 235, 129, 128, 523, 840};
     double rho[N] = {2700, 8960, 7870, 10490, 19300, 11340, 4510, 2500};
+    // alpha: boyca genlesme katsayisi (1/K), k: isi iletkenligi (W/m K).
     double alpha[N] = {23e-6, 17e-6, 12e-6, 19e-6, 14e-6, 29e-6, 8.6e-6, 9e-6};
     double k[N] = {237, 401, 80, 429, 318, 35, 22, 1};
     const char *deneyler[9] = {"Isi Miktari", "Sicaklik Degisimi", "Kutle Olcumu", "Isi Sigasi", "Boyca Uzama", "Hacimce Genlesme", "Isi Iletimi", "Isitici Suresi", "Isil Denge"};
     char muhendis[100], sicil[40];
     int secim, sayac = 0;
+    // Deneylerde kullanilacak gecici giris degiskenleri.
     double a, b, d, e;
+    // Oturum basinda muhendis bilgilerini alir.
     printf("Muhendis adi soyadi: ");
     if (!fgets(muhendis, sizeof muhendis, stdin)) return 0;
     printf("Laboratuvar sicil no: ");
     if (!fgets(sicil, sizeof sicil, stdin)) return 0;
+    // Kullanici cikis yapana kadar deney menusunu tekrar gosterir.
     while (1) {
         puts("\n===== ISIL LABORATUVAR =====");
         for (int i = 0; i < 9; i++) printf("%d. %s\n", i + 1, *(deneyler + i));
@@ -212,10 +237,13 @@ int main(void) {
         temizle();
         if (secim == 0) break;
         if (secim < 1 || secim > 9) { puts("Gecersiz secim."); continue; }
+        // Secilen deney icin tutanak basligini yazdirir.
         printf("\n========== DENEY TUTANAGI ==========\nMuhendis: %sSicil No: %sDeney %d: %s\n", muhendis, sicil, secim, *(deneyler + secim - 1));
+        // Secime gore gerekli verileri alir ve ilgili fonksiyonu cagirir.
         switch (secim) {
             case 1:
                 a = oku("Kutle (kg): ", 1); b = oku("Delta T (C): ", 0);
+                // Fonksiyon basarili olursa 1 dondurur ve deney sayaci artar.
                 sayac += isiMiktari(malzemeler, c, &a, &b); break;
             case 2:
                 a = oku("Isi (J): ", 0); b = sifirsiz("Kutle (kg): ");
@@ -238,10 +266,12 @@ int main(void) {
                 sayac += iletim(malzemeler, k, &a, &b, &d, &e); break;
             case 8:
                 a = oku("Kutle (kg): ", 1);
+                // Isitici sogutma yapamayacagi icin negatif sicaklik farkini kabul etmez.
                 do { b = oku("Delta T (C): ", 0); if (b < 0) puts("Isitici sogutamaz."); } while (b < 0);
                 d = sifirsiz("Guc (W): ");
                 sayac += isitici(malzemeler, c, &a, &b, &d); break;
             case 9:
+                // Denge hesabinda iki kutlenin ayni anda sifir olmasini engeller.
                 do {
                     a = oku("Malzeme kutlesi (kg): ", 1); b = oku("Su kutlesi (kg): ", 1);
                     if (a == 0 && b == 0) puts("Iki kutle birlikte sifir olamaz.");
@@ -250,6 +280,7 @@ int main(void) {
                 sayac += denge(malzemeler, c, &a, &d, &b, &e); break;
         }
     }
+    // Oturum sonunda basariyla tamamlanan deney sayisini gosterir.
     printf("\nOturum sona erdi. Yapilan deney sayisi: %d\n", sayac);
     return 0;
 }
